@@ -109,10 +109,7 @@ pipeline {
 
         stage('Push image') {
             when {
-                allOf {
-                    expression { return params.PUSH_IMAGE }
-                    anyOf { branch 'main'; branch 'release/*' }
-                }
+                expression { return params.PUSH_IMAGE }
             }
             steps {
                 withCredentials([usernamePassword(
