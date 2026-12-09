@@ -10,18 +10,28 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'PUSH_IMAGE', defaultValue: false,
+        string(name: 'DOCKERHUB_USER', defaultValue: '',
+               description: 'Docker Hub username or organization namespace for the image')
+        booleanParam(name: 'PUSH_IMAGE', defaultValue: true,
                      description: 'Push image to Docker Hub (requires dockerhub-creds)')
     }
 
     environment {
-        IMAGE_NAME = 'acmedevops/orders-api'
+        IMAGE_REPO = 'orders-api'
+        MAVEN_OPTS = '-Xmx256m'
     }
 
     stages {
         stage('Checkout') {
             steps {
                 cleanWs()
+                script {
+                    def namespace = params.DOCKERHUB_USER.trim()
+                    if (!(namespace ==~ /[a-z0-9][a-z0-9_-]*/)) {
+                        error('Set DOCKERHUB_USER to a valid lowercase Docker Hub namespace')
+                    }
+                    env.IMAGE_NAME = "${namespace}/${env.IMAGE_REPO}"
+                }
                 checkout scm
                 sh 'pwd; ls -la; test -f pom.xml; git log -1 --oneline'
                 script {
